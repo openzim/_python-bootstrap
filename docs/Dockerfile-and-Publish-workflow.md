@@ -51,13 +51,35 @@ on:
     types: [published]
 ```
 
-## Publish action
+## Publish workflow
 
-Except if not appropriate, we recommend to use our specific Github action : [openzim/docker-publish-action](https://github.com/openzim/docker-publish-action) which handles building the image and publishing it.
+Except if not appropriate, we recommend to call our reusable workflow
+[openzim/overview/.github/workflows/docker-publish.yaml](https://github.com/openzim/overview/blob/main/.github/workflows/docker-publish.yaml),
+which handles building the image (each architecture on its own native runner) and publishing it. Its inputs
+are documented in [Publishing Docker images](https://github.com/openzim/overview/wiki/Publishing-Docker-images).
+
+```yaml
+jobs:
+  docker-publish:
+    if: github.repository == 'openzim/great-project'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/great-project
+      tag-pattern: /^v([0-9.]+)$/
+      latest-on-tag: true
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
+```
 
 Some quirks not to forget:
 
 - Image name convention is to use dashes not underscores
+- a job calling a reusable workflow cannot have `steps`, so anything else the release workflow does (building
+  and uploading the Python package, for instance) belongs in its own job, which the publishing job waits on
+  with `needs:`
+- [openzim/docker-publish-action](https://github.com/openzim/docker-publish-action), which we used before, is
+  deprecated: do not use it in new projects
 
 ## Registry
 
