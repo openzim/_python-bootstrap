@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade `pypa/gh-action-pypi-publish` to `release/v1.14` so PyPI attestations
+  (provenance) are published (#58)
+
 ### Fixed
 
 - Pyright ignores `.hatch/**` and git ignores `.hatch/`
